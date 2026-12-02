@@ -28,8 +28,6 @@ for index in range(bit_count):
         least_bit = "0" if sum(number[index] == "1" for number in remaining_co2) * 2 >= len(remaining_co2) else "1"
         remaining_co2 = [number for number in remaining_co2 if number[index] == least_bit]
 
-print(remaining_o2, remaining_co2)
-
 o2_gen_rating: int = 0
 for bit in remaining_o2[0]:
     o2_gen_rating = (o2_gen_rating << 1) | (bit != "0")
