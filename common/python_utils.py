@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from typing import *
 from collections.abc import Callable
+from collections import deque, defaultdict
 import time
 import heapq
 import itertools
@@ -105,6 +106,9 @@ class Point:
 
     def __mul__(self, scalar: int) -> "Point":
         return Point(self.row * scalar, self.col * scalar)
+
+    def __floordiv__(self, scalar: int) -> "Point":
+        return Point(self.row // scalar, self.col // scalar)
 
     def __hash__(self) -> int:
         return (self.row, self.col).__hash__()
