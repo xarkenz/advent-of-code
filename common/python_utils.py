@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from typing import *
+from collections.abc import Callable
 import time
 import heapq
 import itertools
