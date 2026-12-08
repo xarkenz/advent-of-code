@@ -8,7 +8,18 @@ import itertools
 import enum
 from fractions import Fraction
 
-# General Utilities
+# Generic type stuff because python
+
+class SupportsComparison(Protocol):
+    def __lt__(self, other: Any, /) -> bool: ...
+    def __gt__(self, other: Any, /) -> bool: ...
+
+T = TypeVar("T")
+KT = TypeVar("KT")
+VT = TypeVar("VT")
+T_cmp = TypeVar("T_cmp", bound=SupportsComparison)
+
+# Infrastructure Utilities
 
 def get_start_time() -> float:
     return time.time()
@@ -47,25 +58,30 @@ def lcm(a: int, b: int) -> int:
 
 # Data Structures
 
-# Basically just a wrapper around heapq methods for convenience
-_T = TypeVar("_T")
-class MinHeap(Generic[_T]):
-    items: list[_T]
+def group_by_key(items: Iterable[tuple[KT, VT]]) -> dict[KT, list[VT]]:
+    groups: dict[KT, list[VT]] = {}
+    for key, value in items:
+        groups.setdefault(key, []).append(value)
+    return groups
 
-    def __init__(self, items: Optional[list[_T]] = None) -> None:
+# Basically just a wrapper around heapq methods for convenience
+class MinHeap(Generic[T_cmp]):
+    items: list[T_cmp]
+
+    def __init__(self, items: Optional[list[T_cmp]] = None) -> None:
         if items is not None:
             heapq.heapify(items)
             self.items = items
         else:
             self.items = []
 
-    def push(self, item: _T) -> None:
+    def push(self, item: T_cmp) -> None:
         heapq.heappush(self.items, item)
 
-    def pop(self) -> _T:
+    def pop(self) -> T_cmp:
         return heapq.heappop(self.items)
 
-    def peek(self) -> _T:
+    def peek(self) -> T_cmp:
         return self.items[0]
 
     def __len__(self) -> int:
