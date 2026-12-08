@@ -6,6 +6,7 @@ import time
 import heapq
 import itertools
 import enum
+import math
 from fractions import Fraction
 
 # Generic type stuff because python
