@@ -115,9 +115,36 @@ for instruction in all_instructions:
             print("oh no")
         between_chain_indices[id(between)] = index
 
+alias_classes: list[set[str]] = []
+location_alias_indices: dict[str, int] = {}
+for chain in collinear_chains:
+    for location_1, distance_1 in chain.items():
+        for location_2, distance_2 in chain.items():
+            if location_1 == location_2 or distance_1 != distance_2:
+                continue
+            index_1 = location_alias_indices.get(location_1)
+            index_2 = location_alias_indices.get(location_2)
+            if index_1 is not None and index_2 is not None:
+                if index_1 == index_2:
+                    continue
+                for location in alias_classes[index_2]:
+                    location_alias_indices[location] = index_1
+                alias_classes[index_1].update(alias_classes[index_2])
+                alias_classes[index_2] = set()
+                continue
+            elif (index_1 is None) != (index_2 is None):
+                index = index_2 if index_1 is None else index_1
+                assert index is not None
+                alias_classes[index].update((location_1, location_2))
+            else:
+                index = len(alias_classes)
+                alias_classes.append({location_1, location_2})
+            location_alias_indices[location_1] = index
+            location_alias_indices[location_2] = index
+
 known_coords: dict[str, Point] = {}
 while "X" not in known_coords:
-    print(len(known_coords))
+    prev_len = len(known_coords)
     for instruction in all_instructions:
         if instruction.name in known_coords:
             if isinstance(instruction, Between) and (instruction.base_1 in known_coords) != (instruction.base_2 in known_coords):
@@ -148,12 +175,25 @@ while "X" not in known_coords:
             continue
         distance_1 = chain[root_1]
         distance_2 = chain[root_2]
+        if distance_1 == distance_2:
+            continue # Handled by alias classes
         coords_1 = known_coords[root_1]
         coords_2 = known_coords[root_2]
         for location, distance in chain.items():
             if location in known_coords:
                 continue
             known_coords[location] = coords_1 + ((coords_2 - coords_1) * (distance - distance_1)) // (distance_2 - distance_1)
+    for alias_class in alias_classes:
+        known = next((location for location in alias_class if location in known_coords), None)
+        if known is None:
+            continue
+        coords = known_coords[known]
+        for location in alias_class:
+            known_coords[location] = coords
+    if len(known_coords) == prev_len:
+        print(f"Discovered coordinates of {prev_len} locations")
+        print(known_coords.keys())
+        exit()
 
 def format_coords(coords: Point | None) -> str:
     return "unknown" if coords is None else f"{coords.row},{coords.col}"

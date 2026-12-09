@@ -130,6 +130,9 @@ class Point:
     def __hash__(self) -> int:
         return (self.row, self.col).__hash__()
 
+    def __repr__(self) -> str:
+        return f"<{self.row}, {self.col}>"
+
 class TileMapRow:
     def __init__(self, row: int, filler_tile: str = " "):
         self.filler_tile: str = filler_tile
