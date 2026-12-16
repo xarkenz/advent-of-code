@@ -393,3 +393,6 @@ def matrix_rref(matrix: list[list[Fraction]]) -> list[int]:
             independent_cols.append(col)
             break
     return independent_cols
+
+def convert_to_box_chars(string: str) -> str:
+    return string.replace("|", "│").replace("-", "─").replace("F", "┌").replace("7", "┐").replace("L", "└").replace("J", "┘")
