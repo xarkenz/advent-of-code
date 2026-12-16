@@ -41,11 +41,27 @@ def get_input_lines(filename: str, *, strip: bool = True) -> list[str]:
             lines.pop()
         return lines
 
-def get_input_tile_map(filename: str, filler_tile: str = " ") -> "TileMap":
+def get_input_tile_map(filename: str, filler_tile: str = " ") -> "TileMap[str]":
     tile_map = TileMap(filler_tile)
     for row, line in enumerate(get_input_lines(filename)):
         tile_map.put((row, 0), line)
     return tile_map
+
+def get_input_tile_maps(filename: str, filler_tile: str = " ") -> list["TileMap[str]"]:
+    tile_maps: list[TileMap[str]] = []
+    current_tile_map: TileMap[str] | None = None
+    for line in get_input_lines(filename):
+        if not line:
+            if current_tile_map is not None:
+                tile_maps.append(current_tile_map)
+                current_tile_map = None
+            continue
+        if current_tile_map is None:
+            current_tile_map = TileMap(filler_tile)
+        current_tile_map.put((current_tile_map.max_row() + 1, 0), line)
+    if current_tile_map is not None:
+        tile_maps.append(current_tile_map)
+    return tile_maps
 
 # Math Utilities
 
@@ -133,11 +149,11 @@ class Point:
     def __repr__(self) -> str:
         return f"<{self.row}, {self.col}>"
 
-class TileMapRow:
-    def __init__(self, row: int, filler_tile: str = " "):
-        self.filler_tile: str = filler_tile
+class TileMapRow(Generic[T]):
+    def __init__(self, row: int, filler_tile: T):
+        self.filler_tile: T = filler_tile
         self.row: int = row
-        self.tiles: list[str] = []
+        self.tiles: list[T] = []
         self.first_col: int = 0
 
     def min_col(self) -> int:
@@ -149,13 +165,10 @@ class TileMapRow:
     def col_range(self) -> range:
         return range(self.first_col, self.first_col + len(self.tiles))
 
-    def get(self, col: int) -> str:
-        if self.min_col() <= col <= self.max_col():
-            return self.tiles[col - self.first_col]
-        else:
-            return self.filler_tile
+    def get(self, col: int) -> T:
+        return self.tiles[col - self.first_col] if self.min_col() <= col <= self.max_col() else self.filler_tile
 
-    def put(self, col: int, tiles: Sequence[str]):
+    def put(self, col: int, tiles: Sequence[T]):
         if len(self.tiles) == 0:
             self.first_col = col
             self.tiles.extend(tiles)
@@ -176,19 +189,19 @@ class TileMapRow:
                 end_index = min(len(self.tiles), index + len(tiles))
                 self.tiles[index : end_index] = tiles
 
-    def copy(self) -> "TileMapRow":
+    def copy(self) -> "TileMapRow[T]":
         copy = TileMapRow(self.row, self.filler_tile)
         copy.tiles = self.tiles.copy()
         copy.first_col = self.first_col
         return copy
 
-    def __iter__(self) -> Iterator[tuple[Point, str]]:
+    def __iter__(self) -> Iterator[tuple[Point, T]]:
         return iter((Point(self.row, col), tile) for col, tile in zip(self.col_range(), self.tiles) if tile != self.filler_tile)
 
-class TileMap:
-    def __init__(self, filler_tile: str = " "):
-        self.filler_tile: str = filler_tile
-        self.rows: list[TileMapRow] = []
+class TileMap(Generic[T]):
+    def __init__(self, filler_tile: T):
+        self.filler_tile: T = filler_tile
+        self.rows: list[TileMapRow[T]] = []
         self.first_row: int = 0
         self.cached_min_col: int = 0
         self.cached_max_col: int = -1
@@ -211,26 +224,27 @@ class TileMap:
     def col_range(self) -> range:
         return range(self.min_col(), self.max_col() + 1)
 
-    def get(self, point: PointLike) -> str:
+    def get(self, point: PointLike) -> T:
         row = point[0]
         col = point[1]
-        if self.min_row() <= row <= self.max_row():
-            return self.rows[row].get(col)
-        else:
-            return self.filler_tile
+        return self.rows[row].get(col) if self.min_row() <= row <= self.max_row() else self.filler_tile
 
-    def put(self, point: PointLike, tiles: str):
+    def put(self, point: PointLike, tiles: Sequence[T]):
         row = point[0]
         col = point[1]
-        if row > self.max_row():
+        if not self.rows:
+            self.rows.append(TileMapRow(row, self.filler_tile))
+            self.first_row = row
+        elif row > self.max_row():
             self.rows.extend(TileMapRow(self.max_row() + 1 + offset, self.filler_tile) for offset in range(row - self.max_row()))
         elif row < self.min_row():
             self.rows[0:0] = (TileMapRow(row + offset, self.filler_tile) for offset in range(self.min_row() - row))
+            self.first_row = row
         self.rows[row].put(col, tiles)
         self.cached_min_col = min(self.cached_min_col, self.rows[row].min_col())
         self.cached_max_col = max(self.cached_max_col, self.rows[row].max_col())
 
-    def copy(self) -> "TileMap":
+    def copy(self) -> "TileMap[T]":
         copy = TileMap(self.filler_tile)
         copy.rows = [row.copy() for row in self.rows]
         copy.first_row = self.first_row
@@ -238,11 +252,11 @@ class TileMap:
         copy.cached_max_col = self.cached_max_col
         return copy
 
-    def __iter__(self) -> Iterator[tuple[Point, str]]:
+    def __iter__(self) -> Iterator[tuple[Point, T]]:
         return iter(item for row in self.rows for item in row)
 
     def __str__(self) -> str:
-        return "\n".join("".join(tile_row.get(col) for col in self.col_range()) for tile_row in self.rows)
+        return "\n".join("".join(str(tile_row.get(col)) for col in self.col_range()) for tile_row in self.rows)
 
 @dataclass
 class Interval:

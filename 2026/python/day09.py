@@ -32,9 +32,9 @@ trace_from_connections: dict[tuple[bool, ...], str] = {
     (False, False, True, True): "J",
 }
 
-mainboard: TileMap = get_input_tile_map("day09.txt", "#")
+mainboard: TileMap[str] = get_input_tile_map("day09.txt", "#")
 
-def microseconds_to_print(board: TileMap) -> int:
+def microseconds_to_print(board: TileMap[str]) -> int:
     trace_print_times: dict[str, int] = {
         "|": 2,
         "-": 3,
@@ -45,7 +45,7 @@ def microseconds_to_print(board: TileMap) -> int:
     }
     return sum(trace_print_times.get(trace, 0) * (1 + pos.row + 1000 * pos.col) for pos, trace in board)
 
-def fill_simple_traces(board: TileMap) -> bool:
+def fill_simple_traces(board: TileMap[str]) -> bool:
     changed: bool = True
     while changed:
         changed = False
@@ -75,7 +75,7 @@ if not fill_simple_traces(mainboard):
 partial_us: int = microseconds_to_print(mainboard)
 
 # This is wrong and slow
-def fill_all_traces(board: TileMap) -> TileMap | None:
+def fill_all_traces(board: TileMap[str]) -> TileMap[str] | None:
     if not fill_simple_traces(board):
         return None
     test_pos = next((pos for pos, tile in board if tile == "."), None)

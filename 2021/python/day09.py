@@ -9,7 +9,7 @@ directions: list[Point] = [
     Point(0, -1),
 ]
 
-heightmap: TileMap = get_input_tile_map("day09.txt")
+heightmap: TileMap[str] = get_input_tile_map("day09.txt")
 basins: dict[Point, set[Point]] = {}
 risk_level_sum: int = 0
 

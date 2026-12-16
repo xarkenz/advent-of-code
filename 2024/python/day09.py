@@ -2,7 +2,7 @@ from utils import *
 
 start_time: float = get_start_time()
 
-blocks: list[int] = []
+blocks: list[int | None] = []
 
 is_file_block = True
 file_starts: list[int] = []
@@ -30,7 +30,7 @@ while True:
         blocks_p1.append(file_id)
         break
 
-print("[09p1] Filesystem checksum:", sum(pos * file_id for pos, file_id in enumerate(blocks_p1)))
+print("[09p1] Filesystem checksum:", sum(pos * file_id for pos, file_id in enumerate(blocks_p1) if file_id is not None))
 
 for pos in reversed(file_starts):
     file_id = blocks[pos]

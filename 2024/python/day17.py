@@ -24,7 +24,7 @@ def combo(operand):
 
 def run_one_iteration() -> int:
     global instruction_ptr, register_a, register_b, register_c
-    output: int
+    output: int | None = None
     while instruction_ptr < len(program):
         opcode, operand = program[instruction_ptr], program[instruction_ptr + 1]
         if opcode == 0: # ADV (A divide)
@@ -46,6 +46,9 @@ def run_one_iteration() -> int:
         elif opcode == 7: # CDV (C divide)
             register_c = register_a >> combo(operand)
         instruction_ptr += 2
+    if output is None:
+        print("no output instruction")
+        exit()
     return output
 
 for line in get_input_lines("day17.txt"):

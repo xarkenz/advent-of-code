@@ -37,7 +37,7 @@ for fold_axis, fold_position in folds:
     if dots_after_first_fold is None:
         dots_after_first_fold = len(dots)
 
-tile_map: TileMap = TileMap()
+tile_map: TileMap[str] = TileMap(" ")
 
 for dot in dots:
     tile_map.put(dot, "#")

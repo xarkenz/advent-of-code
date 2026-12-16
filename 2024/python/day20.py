@@ -3,11 +3,16 @@ from utils import *
 start_time: float = get_start_time()
 
 grid = get_input_tile_map("day20.txt")
+start_pos: Point | None = None
+end_pos: Point | None = None
 for point, tile in grid:
     if tile == "S":
         start_pos = point
     elif tile == "E":
         end_pos = point
+if start_pos is None or end_pos is None:
+    print("missing start or end pos")
+    exit()
 grid.put(start_pos, ".")
 grid.put(end_pos, ".")
 

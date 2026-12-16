@@ -2,7 +2,7 @@ from utils import *
 
 start_time: float = get_start_time()
 
-codes = get_input_lines("day21.txt")
+codes: list[str] = get_input_lines("day21.txt")
 
 # 7 8 9
 # 4 5 6
@@ -41,6 +41,7 @@ def get_paths(start: Point, target: Point, bad: Point, memo: dict[tuple[Point, P
     submit = ("A", 1)
     horizontal = ("<" if diff.col < 0 else ">", abs(diff.col))
     vertical = ("^" if diff.row < 0 else "v", abs(diff.row))
+    paths: list[list[tuple[str, int]]]
     if diff.row == 0 and diff.col == 0:
         paths = [[submit]]
     elif diff.row == 0:
@@ -66,7 +67,7 @@ def get_directional_paths(start: str, target: str, *, memo: dict[tuple[Point, Po
 
 # Cost for a press means the minimum number of button presses needed from the top level (you) to go from start to target and press the target.
 def calculate_cost(paths: list[list[tuple[str, int]]], parent_costs: dict[tuple[str, str], int]) -> int:
-    minimum_cost = None
+    minimum_cost: int | None = None
     for path in paths:
         cost = 0
         button = "A"

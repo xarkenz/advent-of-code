@@ -13,13 +13,13 @@ adjacents: list[Point] = [
     Point(1, -1),
 ]
 
-tile_map: TileMap = get_input_tile_map("day04.txt")
+tile_map: TileMap[str] = get_input_tile_map("day04.txt")
 paper_rolls: set[Point] = {point for point, tile in tile_map if tile == '@'}
 
-initial_accessible_count: int = None
+initial_accessible_count: int | None = None
 removable_count: int = 0
 
-accessible_points: list[Point] = None
+accessible_points: list[Point] | None = None
 while accessible_points or accessible_points is None:
     accessible_points = []
 

@@ -21,7 +21,7 @@ for line in get_input_lines("day12.txt"):
 
 path_count: int = 0
 
-def visit(cave: Cave) -> None:
+def visit_p1(cave: Cave) -> None:
     if cave.name == "end":
         global path_count
         path_count += 1
@@ -30,16 +30,16 @@ def visit(cave: Cave) -> None:
         return
     cave.visits += 1
     for adjacent in cave.adjacents:
-        visit(adjacent)
+        visit_p1(adjacent)
     cave.visits -= 1
 
-visit(caves["start"])
+visit_p1(caves["start"])
 
 print("[12p1] Number of paths:", path_count)
 
 path_count: int = 0
 
-def visit(cave: Cave, repeated_small_cave: bool = False) -> None:
+def visit_p2(cave: Cave, repeated_small_cave: bool = False) -> None:
     if cave.name == "end":
         global path_count
         path_count += 1
@@ -50,10 +50,10 @@ def visit(cave: Cave, repeated_small_cave: bool = False) -> None:
         repeated_small_cave = True
     cave.visits += 1
     for adjacent in cave.adjacents:
-        visit(adjacent, repeated_small_cave)
+        visit_p2(adjacent, repeated_small_cave)
     cave.visits -= 1
 
-visit(caves["start"])
+visit_p2(caves["start"])
 
 print("[12p2] Number of paths:", path_count)
 

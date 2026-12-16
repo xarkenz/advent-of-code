@@ -9,7 +9,7 @@ directions: list[Point] = [
     Point(0, -1),
 ]
 
-base_grid: TileMap = get_input_tile_map("day06.txt")
+base_grid: TileMap[str] = get_input_tile_map("day06.txt")
 
 for point, tile in base_grid:
     if tile == "^":
@@ -38,7 +38,7 @@ def log_waypoint(waypoints: set[tuple[Point, Point]], guard_pos: Point, guard_di
         waypoints.add((guard_pos, guard_dir))
         return False
 
-def is_loop_detected(grid: TileMap, waypoints: set[tuple[Point, Point]], guard_pos: Point, guard_dir: Point, placed_wall: Point) -> bool:
+def is_loop_detected(grid: TileMap[str], waypoints: set[tuple[Point, Point]], guard_pos: Point, guard_dir: Point, placed_wall: Point) -> bool:
     current_tile = grid.get(guard_pos)
     while True:
         next_guard_pos = guard_pos + guard_dir

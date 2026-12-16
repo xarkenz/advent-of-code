@@ -2,22 +2,23 @@ from utils import *
 
 start_time: float = get_start_time()
 
-grid: TileMap = get_input_tile_map("day04.txt")
+grid: TileMap[str] = get_input_tile_map("day04.txt")
 
-def check_xmas(grid: TileMap, point: Point, direction: Point) -> bool:
+def check_xmas(grid: TileMap[str], point: Point, direction: Point) -> bool:
     for letter in "XMAS":
         if grid.get(point) != letter:
             return False
         point = point + direction
     return True
 
-def check_x_mas(grid: TileMap, point: Point) -> bool:
-    if grid.get(point) == "A":
-        tl = grid.get(point + (-1, -1))
-        tr = grid.get(point + (-1, 1))
-        bl = grid.get(point + (1, -1))
-        br = grid.get(point + (1, 1))
-        return ((tl == "M" and br == "S") or (tl == "S" and br == "M")) and ((tr == "M" and bl == "S") or (tr == "S" and bl == "M"))
+def check_x_mas(grid: TileMap[str], point: Point) -> bool:
+    if grid.get(point) != "A":
+        return False
+    tl = grid.get(point + (-1, -1))
+    tr = grid.get(point + (-1, 1))
+    bl = grid.get(point + (1, -1))
+    br = grid.get(point + (1, 1))
+    return ((tl == "M" and br == "S") or (tl == "S" and br == "M")) and ((tr == "M" and bl == "S") or (tr == "S" and bl == "M"))
 
 directions: list[Point] = [
     Point(1, 0),

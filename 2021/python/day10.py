@@ -8,7 +8,7 @@ opening_chars: dict[str, str] = {
     "{": "}",
     "<": ">",
 }
-point_values: dict[str, int] = {
+point_values: dict[str, tuple[int, int]] = {
     ")": (3, 1),
     "]": (57, 2),
     "}": (1197, 3),

@@ -9,7 +9,7 @@ dir_chars: dict[str, Point] = {
     "<": Point(0, -1),
 }
 
-grid: TileMap = TileMap()
+grid: TileMap[str] = TileMap(" ")
 moves: list[Point] = []
 in_moves_section: bool = False
 for row, line in enumerate(get_input_lines("day15.txt")):
@@ -20,7 +20,8 @@ for row, line in enumerate(get_input_lines("day15.txt")):
     else:
         grid.put((row, 0), line)
 
-grid_p2 = TileMap()
+grid_p2: TileMap[str] = TileMap(" ")
+robot: Point | None = None
 for point, tile in grid:
     if tile == "@":
         robot = point
@@ -36,6 +37,9 @@ for point, tile in grid:
     elif tile == "O":
         grid_p2.put((point.row, point.col * 2), "[")
         grid_p2.put((point.row, point.col * 2 + 1), "]")
+if robot is None:
+    print("missing robot")
+    exit()
 grid.put(robot, ".")
 
 for move in moves:
@@ -66,7 +70,7 @@ for point, tile in grid:
 
 print("[15p1] Sum of GPS coordinates:", gps_coord_sum)
 
-def print_grid(grid: TileMap, robot: Point):
+def print_grid(grid: TileMap[str], robot: Point):
     grid.put(robot, "@")
     print(grid)
     grid.put(robot, ".")

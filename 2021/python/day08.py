@@ -26,7 +26,7 @@ def get_segments(pattern: str) -> list[bool]:
         segments[segment_indices[segment_char]] = True
     return segments
 
-def assign_unassigned_segment(signal_to_segment: list[Optional[int]], digits: list[list[bool]], target_signal_count: int, segment: int) -> None:
+def assign_unassigned_segment(signal_to_segment: list[int | None], digits: list[list[bool]], target_signal_count: int, segment: int) -> None:
     target_digit = next(digit for digit in digits if sum(digit) == target_signal_count)
     signal_index = next(index for index, signal in enumerate(target_digit) if signal and signal_to_segment[index] is None)
     signal_to_segment[signal_index] = segment
@@ -38,7 +38,7 @@ for line in get_input_lines("day08.txt"):
     digits, output = [[get_segments(pattern) for pattern in part.split()] for part in line.split(" | ")]
     easy_digit_count += sum(sum(digit) in (2, 3, 4, 7) for digit in output)
 
-    signal_to_segment: list[Optional[int]] = [None] * 7
+    signal_to_segment: list[int | None] = [None] * 7
     signal_frequencies: list[int] = [sum(signals) for signals in zip(*digits)]
 
     # Find b as the only signal present in 6 digits

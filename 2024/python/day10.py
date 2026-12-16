@@ -9,7 +9,7 @@ directions: list[Point] = [
     Point(0, -1),
 ]
 
-grid: TileMap = get_input_tile_map("day10.txt")
+grid: TileMap[str] = get_input_tile_map("day10.txt")
 
 trailheads: list[Point] = [point for point, tile in grid if tile == "0"]
 

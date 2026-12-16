@@ -53,7 +53,7 @@ class FrontierPoint2:
     point: Point = field(compare=False)
 
 fallen_bytes: set[Point] = set(falling_bytes[:1024])
-blocking_byte = None
+blocking_byte: Point | None = None
 for fallen_byte in falling_bytes[1024:]:
     fallen_bytes.add(fallen_byte)
     frontier2: MinHeap[FrontierPoint2] = MinHeap()
@@ -75,6 +75,9 @@ for fallen_byte in falling_bytes[1024:]:
     else:
         blocking_byte = fallen_byte
         break
+if blocking_byte is None:
+    print("could not find blocking byte")
+    exit()
 
 print(f"[18p2] Location of blocking byte: {blocking_byte.col},{blocking_byte.row}")
 
