@@ -276,12 +276,12 @@ class Interval:
         return self.end - self.start
 
     def __contains__(self, value: int) -> bool:
-        return self.start <= value <= self.end
+        return self.start <= value < self.end
 
     def intersects(self, other: "Interval") -> bool:
         return self.start <= other.end and self.end >= other.start
 
-    def merge(self, other: "Interval") -> Optional["Interval"]:
+    def merge(self, other: "Interval") -> "Interval | None":
         return Interval(min(self.start, other.start), max(self.end, other.end)) if self.intersects(other) else None
 
     def __add__(self, offset: int) -> "Interval":

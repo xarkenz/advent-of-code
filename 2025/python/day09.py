@@ -11,36 +11,36 @@ for line in get_input_lines("day09.txt"):
 def rectangle_area(p1: Point, p2: Point) -> int:
     return (abs(p1.row - p2.row) + 1) * (abs(p1.col - p2.col) + 1)
 
-vertical_edges: dict[int, list[Interval]] = {}
-horizontal_edges: dict[int, list[Interval]] = {}
+vertical_edges: dict[int, list[range]] = {}
+horizontal_edges: dict[int, list[range]] = {}
 
 for tile_1, tile_2 in itertools.pairwise(red_tiles):
     if tile_1.col == tile_2.col:
         first_row = min(tile_1.row, tile_2.row)
         if tile_1.col not in vertical_edges:
             vertical_edges[tile_1.col] = []
-        vertical_edges[tile_1.col].append(Interval(first_row + 1, first_row + abs(tile_2.row - tile_1.row)))
+        vertical_edges[tile_1.col].append(range(first_row + 1, first_row + abs(tile_2.row - tile_1.row) + 1))
     elif tile_1.row == tile_2.row:
         first_col = min(tile_1.col, tile_2.col)
         if tile_1.row not in horizontal_edges:
             horizontal_edges[tile_1.row] = []
-        horizontal_edges[tile_1.row].append(Interval(first_col + 1, first_col + abs(tile_2.col - tile_1.col)))
+        horizontal_edges[tile_1.row].append(range(first_col + 1, first_col + abs(tile_2.col - tile_1.col) + 1))
 
 def is_valid_rect(rect_min: Point, rect_max: Point) -> bool:
     for tile in red_tiles:
         if rect_min.row < tile.row < rect_max.row and rect_min.col < tile.col < rect_max.col:
             return False
-    for col, row_intervals in vertical_edges.items():
+    for col, row_ranges in vertical_edges.items():
         if not (rect_min.col < col < rect_max.col):
             continue
-        for row_interval in row_intervals:
-            if rect_min.row in row_interval and rect_max.row in row_interval:
+        for row_range in row_ranges:
+            if rect_min.row in row_range and rect_max.row in row_range:
                 return False
-    for row, col_intervals in horizontal_edges.items():
+    for row, col_ranges in horizontal_edges.items():
         if not (rect_min.row < row < rect_max.row):
             continue
-        for col_interval in col_intervals:
-            if rect_min.col in col_interval and rect_max.col in col_interval:
+        for col_range in col_ranges:
+            if rect_min.col in col_range and rect_max.col in col_range:
                 return False
     return True
 
