@@ -269,6 +269,10 @@ class Interval:
     start: int
     end: int
 
+    @classmethod
+    def single_value(cls, value: int) -> "Interval":
+        return cls(value, value + 1)
+
     def normalized(self) -> "Interval":
         return Interval(min(self.start, self.end), max(self.start, self.end))
 
