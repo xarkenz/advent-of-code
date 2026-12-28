@@ -87,7 +87,7 @@ def group_by_key(items: Iterable[tuple[KT, VT]]) -> dict[KT, list[VT]]:
 class MinHeap(Generic[T_cmp]):
     items: list[T_cmp]
 
-    def __init__(self, items: Optional[list[T_cmp]] = None) -> None:
+    def __init__(self, items: list[T_cmp] | None = None) -> None:
         if items is not None:
             heapq.heapify(items)
             self.items = items
@@ -111,9 +111,9 @@ class MinHeap(Generic[T_cmp]):
 
 # Tile Map Utilities
 
-PointLike: TypeAlias = Union["Point", tuple[int, int]]
+PointLike: TypeAlias = "Point | tuple[int, int]"
 
-@dataclass
+@dataclass(frozen=True)
 class Point:
     row: int
     col: int
@@ -144,9 +144,6 @@ class Point:
 
     def __floordiv__(self, scalar: int) -> "Point":
         return Point(self.row // scalar, self.col // scalar)
-
-    def __hash__(self) -> int:
-        return (self.row, self.col).__hash__()
 
     def __repr__(self) -> str:
         return f"<{self.row}, {self.col}>"
